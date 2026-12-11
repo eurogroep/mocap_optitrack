@@ -29,10 +29,6 @@
  */
 #include <geometry_msgs/msg/transform_stamped.hpp>
 #include <mocap_optitrack/rigid_body_publisher.h>
-#include <tf2/LinearMath/Quaternion.h>
-#include <tf2/LinearMath/Transform.h>
-#include <tf2/LinearMath/Vector3.h>
-#include <tf2/utils.h>
 
 namespace mocap_optitrack
 {
@@ -110,9 +106,6 @@ RigidBodyPublisher::RigidBodyPublisher(rclcpp::Node::SharedPtr &node,
   if (config.publishPose)
     posePublisher = node->create_publisher<geometry_msgs::msg::PoseStamped>(config.poseTopicName, 1000);
 
-  if (config.publishPose2d)
-    pose2dPublisher = node->create_publisher<geometry_msgs::msg::Pose2D>(config.pose2dTopicName, 1000);
-
   if (config.publishOdom)
     odomPublisher = node->create_publisher<nav_msgs::msg::Odometry>(config.odomTopicName, 1000);
 
@@ -168,26 +161,11 @@ void RigidBodyPublisher::publish(rclcpp::Time const& time, RigidBody const& body
     posePublisher->publish(pose);
   }
 
-  tf2::Quaternion q(pose.pose.orientation.x,
-                   pose.pose.orientation.y,
-                   pose.pose.orientation.z,
-                   pose.pose.orientation.w);
-
   if (config.publishOdom)
   {
     odom.header.frame_id = config.parentFrameId;
     odom.child_frame_id = config.childFrameId;
     odomPublisher->publish(odom);
-  }
-
-  // publish 2D pose
-  if (config.publishPose2d)
-  {
-    geometry_msgs::msg::Pose2D pose2d;
-    pose2d.x = pose.pose.position.x;
-    pose2d.y = pose.pose.position.y;
-    pose2d.theta = tf2::getYaw(q);
-    pose2dPublisher->publish(pose2d);
   }
 
   if (config.publishTf)

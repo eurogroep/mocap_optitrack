@@ -131,26 +131,6 @@ void NodeConfiguration::fromRosParam(
       publisherConfig.publishPose = true;
     }
 
-    if (node->has_parameter(prefix + "." + rosparam::keys::Pose2dTopicName))
-    {
-      node->undeclare_parameter(prefix + "." + rosparam::keys::Pose2dTopicName);
-    }
-    publisherConfig.pose2dTopicName = node->declare_parameter(prefix + "." + rosparam::keys::Pose2dTopicName,
-                                                              "pose2d", param_desc);
-    if (publisherConfig.pose2dTopicName.empty())
-    {
-      RCLCPP_WARN(node->get_logger(),
-        "Failed to parse %s for body %d. Pose publishing disabled.",
-          rosparam::keys::Pose2dTopicName.c_str(),
-          publisherConfig.rigidBodyId);
-
-      publisherConfig.publishPose2d = false;
-    }
-    else
-    {
-      publisherConfig.publishPose2d = true;
-    }
-
     if (node->has_parameter(prefix + "." + rosparam::keys::OdomTopicName))
     {
       node->undeclare_parameter(prefix + "." + rosparam::keys::OdomTopicName);
